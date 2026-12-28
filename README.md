@@ -39,6 +39,15 @@ Then open http://localhost:5173.
 - **Drivers:** create an account from *Log in -> Create an account*.
 - **Operators:** log in as `admin` with password `geopark-admin` to open the Control room.
 
+## Hosting on Render
+
+`render.yaml` runs the coordinator and the four lots together in one free web service, and the coordinator
+serves the built React app. In the Render dashboard choose *New > Blueprint* and pick this repository.
+
+- Render generates the admin password: find `GEOPARK_ADMIN_PASSWORD` under the service's *Environment* tab.
+- Free services sleep after 15 minutes without visitors, take up to a minute to wake, and start with empty
+  databases, so accounts and bookings are temporary.
+
 ## Tests and evaluation
 
 ```bash

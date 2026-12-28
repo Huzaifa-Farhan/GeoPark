@@ -4,7 +4,7 @@ import time
 import uuid
 
 import requests
-from flask import Flask, g, jsonify, request
+from flask import Flask, g, jsonify, request, send_from_directory
 
 from lot_service.pricing import compute_price, demand_level, occupancy_factor, time_factor
 from shared import security
@@ -14,6 +14,8 @@ from .auth import (DEFAULT_TOKEN_TTL, DEV_ADMIN_PASSWORD, DEV_ADMIN_USER, Auth, 
 from .ranking import PRIORITIES, rank_lots
 from .state import Registry
 
+# The built React app (npm run build). When it exists the coordinator serves it, so a hosted copy needs one port.
+FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist")
 FORWARD_TIMEOUT = float(os.environ.get("FORWARD_TIMEOUT", 3.0))
 FORWARD_RETRIES = int(os.environ.get("FORWARD_RETRIES", 3))
 
@@ -344,6 +346,16 @@ def create_app(stale_after: float = None, db_path: str = None, service_key: str 
             results[l["id"]] = "ok" if err is None and status == 200 else "failed"
         reg.log(f"[demo] Simulated clock set to {body.get('hour')}h ({'running' if body.get('running', True) else 'paused'})")
         return jsonify(results=results)
+
+    # ---- built frontend (hosted copy; in development Vite serves it instead) ----------------------
+    if os.path.isfile(os.path.join(FRONTEND_DIR, "index.html")):
+        @app.get("/")
+        def frontend_index():
+            return send_from_directory(FRONTEND_DIR, "index.html")
+
+        @app.get("/<path:filename>")
+        def frontend_file(filename):
+            return send_from_directory(FRONTEND_DIR, filename)
 
     # ---- stale-data monitor ----------------------------------------------------------------------
     def monitor():

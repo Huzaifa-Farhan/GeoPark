@@ -1,4 +1,5 @@
 import argparse
+import os
 import signal
 import sys
 import time
@@ -10,7 +11,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reset", action="store_true", help="delete lot databases first")
     ap.add_argument("--no-sensors", action="store_true")
-    ap.add_argument("--coord-port", type=int, default=8000)
+    ap.add_argument("--coord-port", type=int, default=int(os.environ.get("PORT", 8000)))
     ap.add_argument("--heartbeat", type=float, default=2.0)
     ap.add_argument("--stale-after", type=float, default=6.0)
     args = ap.parse_args()
