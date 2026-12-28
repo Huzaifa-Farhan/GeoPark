@@ -7,7 +7,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt && cd frontend && npm ci && npm run build
-    startCommand: python run_all.py --reset --heartbeat 4 --stale-after 20
+    startCommand: python run_all.py --reset --heartbeat 2 --stale-after 20
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
